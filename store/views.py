@@ -11,7 +11,7 @@ from rest_framework import status
 
 @api_view()
 def product_list(request):
-    query_set = Product.objects.all()
+    query_set = Product.objects.select_related('category').all()
     serializer = ProductSerializer(query_set,many=True)
     return Response(serializer.data)
 
