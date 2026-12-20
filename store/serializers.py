@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Product,Category,Comment
+from .models import Product, Category, Comment, Cart
 from rest_framework.exceptions import ValidationError
 from django.utils.text import slugify
 from django.db.models import Count
@@ -36,3 +36,9 @@ class CommentSerializer(serializers.ModelSerializer):
     def create(self,validated_data):
         product_id = self.context['product_pk']
         return Comment.objects.create(product_id=product_id,**validated_data)
+
+class CartSerializer(serializers.ModelSerializer):
+    id = serializers.UUIDField(read_only=True)
+    class Meta:
+        model = Cart
+        fields=['id','created_at']

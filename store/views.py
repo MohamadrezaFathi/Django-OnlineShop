@@ -3,13 +3,14 @@ from django.db.models import F, ExpressionWrapper, DecimalField
 from django.http import HttpResponse
 from django.shortcuts import render
 from rest_framework.decorators import api_view
+from rest_framework.mixins import CreateModelMixin, RetrieveModelMixin
 from rest_framework.response import Response
 from django_filters.rest_framework import DjangoFilterBackend
-from .models import Category, Comment, Product, Customer, OrderItem, Order
-from .serializers import ProductSerializer, CategorySerializer, CommentSerializer
+from .models import Category, Comment, Product, Customer, OrderItem, Order, Cart
+from .serializers import ProductSerializer, CategorySerializer, CommentSerializer, CartSerializer
 from rest_framework import status
 from rest_framework.generics import ListCreateAPIView,RetrieveUpdateDestroyAPIView
-from rest_framework.viewsets import ModelViewSet
+from rest_framework.viewsets import ModelViewSet, GenericViewSet
 from .filters import ProductFilter
 from rest_framework.filters import OrderingFilter,SearchFilter
 from rest_framework.pagination import PageNumberPagination
@@ -45,6 +46,12 @@ class CommentViewSet(ModelViewSet):
 
     def get_serializer_context(self):
         return {'product_pk': self.kwargs['product_pk']}
+
+
+class CartViewSet(CreateModelMixin,RetrieveModelMixin,GenericViewSet):
+    serializer_class = CartSerializer
+    queryset = Cart.objects.all()
+
 
 
 
