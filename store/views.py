@@ -10,13 +10,20 @@ from .serializers import ProductSerializer, CategorySerializer, CommentSerialize
 from rest_framework import status
 from rest_framework.generics import ListCreateAPIView,RetrieveUpdateDestroyAPIView
 from rest_framework.viewsets import ModelViewSet
+from .filters import ProductFilter
+from rest_framework.filters import OrderingFilter,SearchFilter
+from rest_framework.pagination import PageNumberPagination
+from .paginations import DefaultPagination
 
 
 class ProductViewSet(ModelViewSet):
     serializer_class = ProductSerializer
     queryset = Product.objects.select_related('category').all()
-    filter_backends = [DjangoFilterBackend]
-    filterset_fields = ['category_id']
+    filter_backends = [DjangoFilterBackend,OrderingFilter,SearchFilter]
+    filterset_class = ProductFilter
+    ordering_fields = ['name','inventory','unit_price',]
+    search_fields = ['name',]
+    pagination_class = DefaultPagination
 
 class CategoryViewSet(ModelViewSet):
     serializer_class = CategorySerializer
