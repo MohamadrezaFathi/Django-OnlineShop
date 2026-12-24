@@ -3,11 +3,12 @@ from django.db.models import F, ExpressionWrapper, DecimalField
 from django.http import HttpResponse
 from django.shortcuts import render
 from rest_framework.decorators import api_view
-from rest_framework.mixins import CreateModelMixin, RetrieveModelMixin
+from rest_framework.mixins import CreateModelMixin, RetrieveModelMixin,DestroyModelMixin
 from rest_framework.response import Response
 from django_filters.rest_framework import DjangoFilterBackend
-from .models import Category, Comment, Product, Customer, OrderItem, Order, Cart
-from .serializers import ProductSerializer, CategorySerializer, CommentSerializer, CartSerializer
+from .models import Category, Comment, Product, Customer, OrderItem, Order, Cart, CartItem
+from .serializers import ProductSerializer, CategorySerializer, CommentSerializer, CartSerializer, CartItemSerializer, \
+    AddCartItemSerializer, UpdateCartItemSerializer
 from rest_framework import status
 from rest_framework.generics import ListCreateAPIView,RetrieveUpdateDestroyAPIView
 from rest_framework.viewsets import ModelViewSet, GenericViewSet
@@ -48,9 +49,23 @@ class CommentViewSet(ModelViewSet):
         return {'product_pk': self.kwargs['product_pk']}
 
 
-class CartViewSet(CreateModelMixin,RetrieveModelMixin,GenericViewSet):
+class CartItemViewSet(ModelViewSet):
+    http_method_names = ['get','post','patch','delete']
+    def get_queryset(self):
+        cart_pk = self.kwargs['cart_pk']
+        return CartItem.objects.select_related('product').filter(cart_id=cart_pk).all()
+
+    def get_serializer_class(self):
+        if self.request.method == 'POST':
+            return AddCartItemSerializer
+        elif self.request.method == 'PATCH':
+            return UpdateCartItemSerializer
+        return CartItemSerializer
+    def get_serializer_context(self):
+        return {'cart_pk': self.kwargs['cart_pk']}
+class CartViewSet(CreateModelMixin,RetrieveModelMixin,GenericViewSet,DestroyModelMixin):
     serializer_class = CartSerializer
-    queryset = Cart.objects.all()
+    queryset = Cart.objects.prefetch_related('items').all()
 
 
 

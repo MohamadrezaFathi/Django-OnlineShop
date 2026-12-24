@@ -1,6 +1,9 @@
+import uuid
+
 from django.db import models
 from django.core.validators import MinValueValidator
-from uuid import uuid4
+
+from config import settings
 
 
 class Category(models.Model):
@@ -38,14 +41,12 @@ class Product(models.Model):
 
 
 class Customer(models.Model):
-    first_name = models.CharField(max_length=255)
-    last_name = models.CharField(max_length=255)
-    email = models.EmailField()
+    user = models.OneToOneField(settings.AUTH_USER_MODEL,on_delete=models.PROTECT)
     phone_number = models.CharField(max_length=255)
     birth_date = models.DateField(null=True, blank=True)
 
     def __str__(self):
-        return f'{self.first_name} {self.last_name}'
+        return f'{self.user.first_name} {self.user.last_name}'
 
 
 class Address(models.Model):
@@ -121,7 +122,7 @@ class Comment(models.Model):
     approved = ApprovedCommentManager()
 
 class Cart(models.Model):
-    id = models.UUIDField(primary_key=True)
+    id = models.UUIDField(primary_key=True,default=uuid.uuid4,editable=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
 

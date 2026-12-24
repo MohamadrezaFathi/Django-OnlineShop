@@ -7,7 +7,7 @@ from django.utils.html import format_html
 from django.urls import reverse
 from django.utils.http import urlencode
 
-from .models import Category, Comment, Customer, Order, OrderItem, Product
+from .models import Category, Comment, Customer, Order, OrderItem, Product, Cart, CartItem
 
 
 class InventoryFilter(admin.SimpleListFilter):
@@ -129,11 +129,28 @@ admin.site.register(Category)
 class CustomerAdmin(admin.ModelAdmin):
     list_display = ['first_name', 'last_name', 'email', ]
     list_per_page = 10
-    ordering = ['last_name', 'first_name', ]
-    search_fields = ['first_name__istartswith', 'last_name__istartswith', ]
+    ordering = ['user__last_name', 'user__first_name', ]
+    search_fields = ['user__first_name__istartswith', 'user__last_name__istartswith', ]
+
+    def first_name(self,customer):
+        return customer.user.first_name
+    def last_name(self,customer):
+        return customer.user.last_name
+    def email(self,customer):
+        return customer.user.email
 
 
 @admin.register(OrderItem)
 class OrderItemAdmin(admin.ModelAdmin):
     list_display = ['order', 'product', 'quantity', 'unit_price']
     autocomplete_fields = ['product', ]
+
+
+class CartItemInline(admin.TabularInline):
+    model = CartItem
+    fields = ['id','product', 'quantity']
+    extra = 0
+    min_num = 1
+@admin.register(Cart)
+class CartAdmin(admin.ModelAdmin):
+    list_display = ['id','created_at']
